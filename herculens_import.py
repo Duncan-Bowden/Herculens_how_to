@@ -452,6 +452,34 @@ def params2kwargs_power_spectrum(params, param_name):
         'pixels': params[f'pixels_{param_name}']
     }
 
+def sersic_ellipse(plate_name, param_name, e_low=-0.5, e_high=0.5):
+    with numpyro.plate(f'{plate_name} scalers - [1]', 1):
+        A = numpyro.sample(f'A_{param_name}', dist.LogUniform(0.00001, 10000))
+        R_sersic = numpyro.sample(f'R_sersic_{param_name}', dist.LogUniform(0.01, 10))
+        n_sersic = numpyro.sample(f'n_sersic_{param_name}', dist.Uniform(0.5, 10.0))
+        with numpyro.plate(f'{plate_name} vectors - [2]', 2):
+            center = numpyro.sample(f'center_{param_name}', dist.Normal(0, 0.5))
+            e = numpyro.sample(f'e_{param_name}', dist.TruncatedNormal(0, 0.25, low=e_low, high=e_high))
+    return [{
+        'amp': A[0],
+        'R_sersic': R_sersic[0],
+        'n_sersic': n_sersic[0],
+        'center_x': center[0],
+        'center_y': center[1],
+        'e1': e[0],
+        'e2': e[1],
+    }]
+
+def params2kwargs_sersic_ellipse(params, param_name):
+    return [{
+        'amp': params[f'A_{param_name}'][0],
+        'R_sersic': params[f'R_sersic_{param_name}'][0],
+        'n_sersic': params[f'n_sersic_{param_name}'][0],
+        'center_x': params[f'center_{param_name}'][0],
+        'center_y': params[f'center_{param_name}'][1],
+        'e1': params[f'e_{param_name}'][0],
+        'e2': params[f'e_{param_name}'][1],
+    }]
 
 def gauss_light(plate_name, param_name, n_gauss, sigma_lims, center_low=None, e_low=-0.4, e_high=0.4, center_high=None, Alim = None):
     # Order in log-spaced sigma bins

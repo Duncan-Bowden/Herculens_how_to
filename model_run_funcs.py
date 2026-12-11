@@ -82,7 +82,7 @@ def run_svi_stage2(data, model_pixel_full, multi_svi_median_pixelated, best_i, k
         #init_fun = init_to_value_or_defer()
         guide_pixel.init_loc_fn = init_fun
         svi_pixel = infer.SVI(model_pixel_full, guide_pixel, optim, loss)
-        return svi_pixel.run(key, max_iterations, data, k_grid_s1, conj=False, progress_bar=False, stable_update=True)
+        return svi_pixel.run(key, max_iterations, data, k_grid_s1, conjugate_point_prior=False, progress_bar=False, stable_update=True)
 
     if best_ins==None:
         use_ins = jnp.arange(num_chains)
